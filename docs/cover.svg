@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2b2b"/>
+      <stop offset="1" stop-color="#111111"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#e8431a"/>
+      <stop offset="1" stop-color="#ffb21e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <rect y="486" width="800" height="48" fill="#b3261e"/>
+  <!-- smoker: barrel, lid, chimney, legs -->
+  <g transform="translate(400 215)">
+    <rect x="-18" y="-140" width="36" height="60" rx="6" fill="#444"/>
+    <rect x="-24" y="-150" width="48" height="16" rx="6" fill="#555"/>
+    <path d="M-150 20 A150 120 0 0 1 150 20 Z" fill="#c7351f"/>
+    <rect x="-150" y="20" width="300" height="70" rx="12" fill="#8f2415"/>
+    <rect x="-150" y="14" width="300" height="12" fill="#3a3a3a"/>
+    <rect x="-100" y="-40" width="26" height="14" rx="7" fill="#e9e9e9"/>
+    <circle cx="90" cy="-30" r="22" fill="#222" stroke="#e9e9e9" stroke-width="4"/>
+    <path d="M90 -30 L102 -42" stroke="#ffb21e" stroke-width="4" stroke-linecap="round"/>
+    <rect x="-110" y="90" width="12" height="75" fill="#3a3a3a"/>
+    <rect x="98" y="90" width="12" height="75" fill="#3a3a3a"/>
+    <path d="M0 82 C-28 62 -14 38 -2 24 C0 40 14 44 12 58 C24 50 22 38 20 30 C40 48 30 74 0 82 Z" fill="url(#flame)"/>
+  </g>
+  <text x="400" y="438" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#ffffff" letter-spacing="4">PIT BOSS</text>
+  <text x="400" y="473" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#ffb21e" letter-spacing="3">PELLET GRILLS · GLADYS</text>
+</svg>

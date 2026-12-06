@@ -12,6 +12,13 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Pit Boss integration, created from the Gladys JavaScript template.
+- Pit Boss grill device over the local network (HTTP RPC): grill temperature, setpoint, two meat probes, power, out-of-pellets and error alerts.
+- Remote ignition, disabled unless "Allow remote ignition" is enabled.
+- Scene triggers (grill on/off, grill error, probe target reached), scene actions (set temperature, turn off, light, refresh) and a `grill_status` dashboard widget.
+- "Test the connection" action, and English, French, German and Spanish texts and documentation.
+
+### Removed
+
+- The template demo devices, the Open-Meteo weather example and their tests.
 
 [Unreleased]: https://github.com/gboulvin/gladys-pit-boss/commits/main

@@ -4,176 +4,525 @@
   "name": "Pit Boss",
   "description": {
     "en": "Pit Boss pellet smokers and grills: temperature, setpoint, probes, ignition",
-    "fr": "Intégration Pit Boss pour Gladys Assistant.",
-    "de": "Pit Boss-Integration für Gladys Assistant.",
-    "es": "Integración de Pit Boss para Gladys Assistant."
+    "fr": "Grills et fumoirs à pellets Pit Boss : température, consigne, sondes, allumage",
+    "de": "Pit Boss Pelletgrills und Smoker: Temperatur, Sollwert, Fühler, Zündung",
+    "es": "Parrillas y ahumadores de pellets Pit Boss: temperatura, consigna, sondas, encendido"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-pit-boss:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-pit-boss/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The integration talks to the grill on your home network (WiFi models with the HTTP interface enabled). Enter the grill IP address; no account, no cloud.",
+        "fr": "L'intégration parle au grill sur votre réseau local (modèles WiFi dont l'interface HTTP est activée). Saisissez son adresse IP ; ni compte, ni cloud.",
+        "de": "Die Integration spricht im Heimnetz mit dem Grill (WLAN-Modelle mit aktivierter HTTP-Schnittstelle). IP-Adresse eingeben; kein Konto, keine Cloud.",
+        "es": "La integración habla con la parrilla en su red local (modelos WiFi con la interfaz HTTP activada). Indique su dirección IP; sin cuenta ni nube."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/dknowles2/pytboss",
+          "label": {
+            "en": "Protocol reference (pytboss)",
+            "fr": "Référence du protocole (pytboss)",
+            "de": "Protokollreferenz (pytboss)",
+            "es": "Referencia del protocolo (pytboss)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "grill_host",
+      "type": "string",
+      "label": {
+        "en": "Grill address",
+        "fr": "Adresse du grill",
+        "de": "Grilladresse",
+        "es": "Dirección de la parrilla"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "IP address (or host name) of the grill on your network.",
+        "fr": "Adresse IP (ou nom d'hôte) du grill sur votre réseau.",
+        "de": "IP-Adresse (oder Hostname) des Grills in Ihrem Netzwerk.",
+        "es": "Dirección IP (o nombre de host) de la parrilla en su red."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
       "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "default": ""
     },
     {
       "key": "unit",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Temperature unit",
+        "fr": "Unité de température",
+        "de": "Temperatureinheit",
+        "es": "Unidad de temperatura"
+      },
       "required": false,
-      "default": "celsius",
+      "default": "fahrenheit",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "celsius",
+          "label": {
+            "en": "Celsius",
+            "fr": "Celsius",
+            "de": "Celsius",
+            "es": "Celsius"
+          }
+        },
+        {
+          "value": "fahrenheit",
+          "label": {
+            "en": "Fahrenheit",
+            "fr": "Fahrenheit",
+            "de": "Fahrenheit",
+            "es": "Fahrenheit"
+          }
+        }
       ]
+    },
+    {
+      "key": "allow_ignition",
+      "type": "boolean",
+      "label": {
+        "en": "Allow remote ignition",
+        "fr": "Autoriser l'allumage à distance",
+        "de": "Fernzündung erlauben",
+        "es": "Permitir el encendido remoto"
+      },
+      "description": {
+        "en": "Lets Gladys light the grill. It starts a fire: only enable it if you accept that risk.",
+        "fr": "Permet à Gladys d'allumer le grill. Cela démarre un feu : n'activez que si vous acceptez ce risque.",
+        "de": "Erlaubt Gladys, den Grill zu zünden. Das startet ein Feuer: nur aktivieren, wenn Sie das Risiko akzeptieren.",
+        "es": "Permite a Gladys encender la parrilla. Provoca fuego: actívelo solo si acepta ese riesgo."
+      },
+      "required": false,
+      "default": false
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the grill is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du grill, en secondes (une minute minimum).",
+        "de": "Wie oft der Grill gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la parrilla, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "grill_state_changed",
+      "label": {
+        "en": "Grill turned on or off",
+        "fr": "Grill allumé ou éteint",
+        "de": "Grill an- oder ausgeschaltet",
+        "es": "Parrilla encendida o apagada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The grill switched on or off.",
+        "fr": "Le grill s'est allumé ou éteint.",
+        "de": "Der Grill wurde an- oder ausgeschaltet.",
+        "es": "La parrilla se encendió o se apagó."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Grill",
+            "fr": "Grill",
+            "de": "Grill",
+            "es": "Parrilla"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "An",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteint",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state (on/off)",
+            "fr": "Nouvel état (on/off)",
+            "de": "Neuer Zustand (on/off)",
+            "es": "Nuevo estado (on/off)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "grill_error",
+      "label": {
+        "en": "Grill error",
+        "fr": "Erreur du grill",
+        "de": "Grillfehler",
+        "es": "Error de la parrilla"
+      },
+      "description": {
+        "en": "The grill reported an error (no pellets, fan, igniter...).",
+        "fr": "Le grill signale une erreur (plus de pellets, ventilateur, allumeur...).",
+        "de": "Der Grill meldet einen Fehler (keine Pellets, Lüfter, Zünder ...).",
+        "es": "La parrilla indica un error (sin pellets, ventilador, encendedor...)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Grill",
+            "fr": "Grill",
+            "de": "Grill",
+            "es": "Parrilla"
+          }
+        },
+        {
+          "key": "error",
+          "type": "multi_select",
+          "label": {
+            "en": "Error type",
+            "fr": "Type d'erreur",
+            "de": "Fehlertyp",
+            "es": "Tipo de error"
+          },
+          "options": [
+            {
+              "value": "generic",
+              "label": {
+                "en": "Error",
+                "fr": "Erreur",
+                "de": "Fehler",
+                "es": "Error"
+              }
+            },
+            {
+              "value": "high_temp",
+              "label": {
+                "en": "Too hot",
+                "fr": "Trop chaud",
+                "de": "Zu heiß",
+                "es": "Demasiado caliente"
+              }
+            },
+            {
+              "value": "fan",
+              "label": {
+                "en": "Fan",
+                "fr": "Ventilateur",
+                "de": "Lüfter",
+                "es": "Ventilador"
+              }
+            },
+            {
+              "value": "igniter",
+              "label": {
+                "en": "Igniter",
+                "fr": "Allumeur",
+                "de": "Zünder",
+                "es": "Encendedor"
+              }
+            },
+            {
+              "value": "auger",
+              "label": {
+                "en": "Auger",
+                "fr": "Vis sans fin",
+                "de": "Förderschnecke",
+                "es": "Sinfín"
+              }
+            },
+            {
+              "value": "no_pellets",
+              "label": {
+                "en": "No pellets",
+                "fr": "Plus de pellets",
+                "de": "Keine Pellets",
+                "es": "Sin pellets"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "error",
+          "type": "string",
+          "label": {
+            "en": "Error type",
+            "fr": "Type d'erreur",
+            "de": "Fehlertyp",
+            "es": "Tipo de error"
+          }
+        }
+      ]
+    },
+    {
+      "key": "probe_target_reached",
+      "label": {
+        "en": "Probe target reached",
+        "fr": "Cible de la sonde atteinte",
+        "de": "Fühler-Zieltemperatur erreicht",
+        "es": "Objetivo de la sonda alcanzado"
+      },
+      "description": {
+        "en": "Meat probe 1 reached its target temperature.",
+        "fr": "La sonde 1 a atteint sa température cible.",
+        "de": "Fleischfühler 1 hat seine Zieltemperatur erreicht.",
+        "es": "La sonda 1 alcanzó su temperatura objetivo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Grill",
+            "fr": "Grill",
+            "de": "Grill",
+            "es": "Parrilla"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Probe temperature",
+            "fr": "Température de la sonde",
+            "de": "Fühlertemperatur",
+            "es": "Temperatura de la sonda"
+          }
+        },
+        {
+          "key": "target",
+          "type": "number",
+          "label": {
+            "en": "Target",
+            "fr": "Cible",
+            "de": "Ziel",
+            "es": "Objetivo"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_grill_temperature",
+      "label": {
+        "en": "Set the grill temperature",
+        "fr": "Régler la température du grill",
+        "de": "Grilltemperatur einstellen",
+        "es": "Ajustar la temperatura de la parrilla"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Set the target temperature (rounded to 5 degrees).",
+        "fr": "Règle la température cible (arrondie à 5 degrés).",
+        "de": "Stellt die Zieltemperatur ein (auf 5 Grad gerundet).",
+        "es": "Ajusta la temperatura objetivo (redondeada a 5 grados)."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature",
+            "fr": "Température",
+            "de": "Temperatur",
+            "es": "Temperatura"
+          },
+          "required": true,
+          "min": 55,
+          "max": 500
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Applied setpoint",
+            "fr": "Consigne appliquée",
+            "de": "Angewendeter Sollwert",
+            "es": "Consigna aplicada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "turn_grill_off",
+      "label": {
+        "en": "Turn the grill off",
+        "fr": "Éteindre le grill",
+        "de": "Grill ausschalten",
+        "es": "Apagar la parrilla"
+      },
+      "description": {
+        "en": "Start the grill shutdown cycle.",
+        "fr": "Lance l'extinction du grill.",
+        "de": "Startet das Ausschalten des Grills.",
+        "es": "Inicia el apagado de la parrilla."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "turn_grill_on",
+      "label": {
+        "en": "Light the grill",
+        "fr": "Allumer le grill",
+        "de": "Grill zünden",
+        "es": "Encender la parrilla"
+      },
+      "description": {
+        "en": "Start ignition. Fails unless remote ignition is allowed.",
+        "fr": "Lance l'allumage. Échoue si l'allumage à distance n'est pas autorisé.",
+        "de": "Startet die Zündung. Schlägt fehl, wenn Fernzündung nicht erlaubt ist.",
+        "es": "Inicia el encendido. Falla si el encendido remoto no está permitido."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_grill",
+      "label": {
+        "en": "Refresh the grill now",
+        "fr": "Rafraîchir le grill maintenant",
+        "de": "Grill jetzt aktualisieren",
+        "es": "Actualizar la parrilla ahora"
+      },
+      "description": {
+        "en": "Read the grill immediately.",
+        "fr": "Lit le grill immédiatement.",
+        "de": "Liest den Grill sofort.",
+        "es": "Lee la parrilla de inmediato."
+      },
+      "timeout_seconds": 20,
+      "outputs": [
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Grill temperature",
+            "fr": "Température du grill",
+            "de": "Grilltemperatur",
+            "es": "Temperatura de la parrilla"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "grill_status",
+      "label": {
+        "en": "Pit Boss grill",
+        "fr": "Grill Pit Boss",
+        "de": "Pit Boss Grill",
+        "es": "Parrilla Pit Boss"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Grill and probe temperatures, setpoint, power, alerts and a shutdown button.",
+        "fr": "Températures du grill et des sondes, consigne, état, alertes et bouton d'extinction.",
+        "de": "Grill- und Fühlertemperaturen, Sollwert, Betrieb, Warnungen und Ausschalttaste.",
+        "es": "Temperaturas de parrilla y sondas, consigna, estado, alertas y botón de apagado."
+      },
+      "icon": "thermometer",
+      "action_timeout_seconds": 20
     }
   ]
 }
