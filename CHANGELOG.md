@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
 ### Added
 
 - Pit Boss grill device over the local network (HTTP RPC): grill temperature, setpoint, two meat probes, power, out-of-pellets and error alerts.
@@ -21,4 +23,5 @@ the notes of the version's GitHub Release.
 
 - The template demo devices, the Open-Meteo weather example and their tests.
 
-[Unreleased]: https://github.com/gboulvin/gladys-pit-boss/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-pit-boss/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-pit-boss/releases/tag/v1.1.0
